@@ -28,19 +28,32 @@ impl_day!(Day01::{part1, part2}: 2026[01], r"
 76
 ");
 
-fn solve<F: Fn(u16) -> O, O: Ord>(input: impl Iterator<Item = String>, f: F) -> u64 {
+fn solve<F: Fn(u16) -> O, O: Ord + Copy>(input: impl Iterator<Item = String>, f: F) -> u64 {
+    // ids in real input are all <1000, use array to count them
     let mut ids = [0; 1000];
     for id in input {
         let id: u16 = id.parse().unwrap();
         ids[id as usize] += 1;
     }
-    ids.iter()
-        .enumerate()
-        .filter(|(_, count)| **count != 0)
-        .sorted_by_key(|(_, count)| f(**count))
-        .take(3)
-        .map(|(id, _)| id)
-        .product::<usize>() as u64
+    // find top 3 ids according to ordering function
+    let mut top3 = [None; 4];
+    for (id, &count) in ids.iter().enumerate() {
+        if count == 0 {
+            continue;
+        }
+        // add current id and count at bottom of top 4
+        // swap-sort with the rest of the top
+        top3[0] = Some((id as u64, f(count)));
+        for i in 1..4 {
+            if let Some((_, next_count)) = top3[i]
+                && next_count <= f(count)
+            {
+                break;
+            }
+            top3.swap(i, i - 1);
+        }
+    }
+    top3.iter().skip(1).flatten().map(|(id, _)| id).product()
 }
 
 #[aoc(part = 1, example = 186276)]
