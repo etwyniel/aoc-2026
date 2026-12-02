@@ -21,7 +21,7 @@ dependencies = [
 [[package]]
 name = "aoc-base"
 version = "0.1.0"
-source = "git+https://github.com/etwyniel/aoc-framework#6034e11119917037671f6200a31b60270e4f243b"
+source = "git+https://github.com/etwyniel/aoc-framework#87656525e74b4ba5c82d6fc34c78e37d3b63c71e"
 dependencies = [
  "anyhow",
  "atty",
@@ -32,7 +32,7 @@ dependencies = [
 [[package]]
 name = "aoc-derive"
 version = "0.1.0"
-source = "git+https://github.com/etwyniel/aoc-framework#6034e11119917037671f6200a31b60270e4f243b"
+source = "git+https://github.com/etwyniel/aoc-framework#87656525e74b4ba5c82d6fc34c78e37d3b63c71e"
 dependencies = [
  "aoc-base",
  "proc-macro2",
@@ -43,7 +43,7 @@ dependencies = [
 [[package]]
 name = "aoc-framework"
 version = "0.1.0"
-source = "git+https://github.com/etwyniel/aoc-framework#6034e11119917037671f6200a31b60270e4f243b"
+source = "git+https://github.com/etwyniel/aoc-framework#87656525e74b4ba5c82d6fc34c78e37d3b63c71e"
 dependencies = [
  "anyhow",
  "aoc-base",
