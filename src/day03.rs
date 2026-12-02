@@ -52,18 +52,12 @@ fn part2(input: Vec<String>) -> u64 {
                 continue;
             }
             for n in 1..((w - x).min(h - y)) {
-                for m in 0.. {
-                    let p1 = [x + n, y + m];
-                    let p2 = [p1[0] - m, p1[1] + n];
-                    let p3 = [p2[0] - n, p2[1] - m];
-                    let check =
-                        || Some(*g.get(p1.into())? && *g.get(p2.into())? && *g.get(p3.into())?);
-                    match check() {
-                        Some(true) => {
-                            count += 1;
-                        }
-                        None => break,
-                        _ => (),
+                for m in 0..(x + 1).min(h - y - n) {
+                    let p1 = (x + n, y + m);
+                    let p2 = (x + n - m, y + m + n);
+                    let p3 = (x - m, y + n);
+                    if g[p1] && g[p2] && g[p3] {
+                        count += 1;
                     }
                 }
             }
