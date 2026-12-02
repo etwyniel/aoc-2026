@@ -22,37 +22,37 @@ fn part1(input: &str) -> u64 {
     let mut dist = 0;
     for b in input.trim().bytes() {
         let next_pos = letter_to_pos(b);
-        if next_pos <= pos {
-            dist += (6 - (pos - next_pos)) as u64;
+        dist += if next_pos <= pos {
+            (6 - (pos - next_pos))
         } else {
-            dist += (next_pos - pos) as u64;
-        }
+            (next_pos - pos)
+        } as u64;
         pos = next_pos;
     }
     dist
 }
 
+// find the farthest available position from the current position.
+// Returns the distance to that position and the position in a tuple.
+fn next_farthest_pos(counts: &[u32; 6], pos: u8) -> Option<(usize, u8)> {
+    (0..6)
+        .map(|i| (i, (pos + 6 - i as u8) % 6))
+        .find(|&(_, next_pos)| counts[next_pos as usize] > 0)
+}
+
 #[aoc(part = 2, example = 103)]
 fn part2(input: &str) -> u64 {
+    // store count for each letter in array
     let mut counts = [0; 6];
     for b in input.trim().bytes() {
         counts[letter_to_pos(b) as usize] += 1;
     }
     let mut pos = 0;
     let mut dist = 0;
-    'outer: loop {
-        for i in 0..6 {
-            let next_pos = (pos + 6 - i) % 6;
-            let next_count = &mut counts[next_pos];
-            if *next_count == 0 {
-                continue;
-            }
-            dist += 6 - i as u64;
-            *next_count -= 1;
-            pos = next_pos;
-            continue 'outer;
-        }
-        break;
+    while let Some((i, next_pos)) = next_farthest_pos(&counts, pos) {
+        dist += 6 - i as u64;
+        counts[next_pos as usize] -= 1;
+        pos = next_pos;
     }
     dist
 }
