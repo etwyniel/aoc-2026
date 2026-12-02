@@ -17,10 +17,10 @@ fn letter_to_pos(b: u8) -> u8 {
 }
 
 #[aoc(part = 1, example = 11)]
-fn part1(input: &str) -> u64 {
+fn part1(input: &[u8]) -> u64 {
     let mut pos = 0;
     let mut dist = 0;
-    for b in input.trim().bytes() {
+    for &b in input.trim_ascii() {
         let next_pos = letter_to_pos(b);
         dist += if next_pos <= pos {
             6 - (pos - next_pos)
@@ -45,10 +45,10 @@ fn letter_to_pos2(b: u8) -> u8 {
 }
 
 #[aoc(part = 2, example = 103)]
-fn part2(input: &str) -> u64 {
+fn part2(input: &[u8]) -> u64 {
     // store count for each letter in array
     let mut counts = [0; 6];
-    for b in input.trim().bytes() {
+    for &b in input.trim_ascii() {
         counts[letter_to_pos2(b) as usize] += 1;
     }
     let mut pos = 0;
