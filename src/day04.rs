@@ -44,6 +44,7 @@ fn parse(s: &[u8]) -> u64 {
         .fold(!0, |acc, &b| (acc << 8) | letter_to_mask(b))
 }
 
+/// debug util
 #[allow(unused)]
 fn print_seq(seq: u64) -> String {
     let mut buf = String::with_capacity(8);
@@ -66,43 +67,40 @@ fn print_seq(seq: u64) -> String {
 
 fn min_len(seq: u64) -> u64 {
     let mut mask = 0;
-    'outer: for i in 1..8 {
-        mask = (mask << 8) | 0xff;
-        let mut subseq = seq & mask;
-        for n in 1..8 {
-            if i * n >= 8 {
-                break;
-            }
-            let cmp = (seq >> (i * n * 8)) & subseq;
-            for x in 0..i {
-                if i * n + x >= 8 {
-                    break;
+    (1..8)
+        .find(|&len| {
+            mask = (mask << 8) | 0xff;
+            let mut subseq = seq & mask;
+            (1..8u32.div_ceil(len)).all(|n| {
+                subseq &= seq >> (len * n * 8);
+                for x in 0..len.min(8 - n * len) {
+                    if (subseq >> (x * 8)) & 0xff == 0 {
+                        return false;
+                    }
                 }
-                if (cmp >> (x * 8)) & 0xff == 0 {
-                    continue 'outer;
-                }
-            }
-            subseq = cmp;
-        }
-        return i as u64;
-    }
-    8
+                true
+            })
+        })
+        .unwrap_or(8) as u64
 }
 
 #[aoc(part = 1, example = 16)]
-fn part1(input: impl Iterator<Item = String>) -> u64 {
-    input.map(|s| parse(s.as_bytes())).map(min_len).sum()
+fn part1(input: &[u8]) -> u64 {
+    input
+        .trim_ascii()
+        .split(|&b| b == b'\n')
+        .map(parse)
+        .map(min_len)
+        .sum()
 }
 
 #[aoc(part = 2, example = 16)]
-fn part2(input: impl Iterator<Item = String>) -> u64 {
+fn part2(input: &[u8]) -> u64 {
     // build whole sequence
-    let seq = input.fold(Vec::new(), |mut acc, line| {
-        line.as_bytes()
-            .iter()
-            .for_each(|&b| acc.push(letter_to_mask(b) as u8));
-        acc
-    });
+    let seq = input
+        .iter()
+        .flat_map(|&b| (!b.is_ascii_whitespace()).then_some(letter_to_mask(b) as u8))
+        .collect_vec();
     // re-usable buffer to store the subsequence being tested
     let mut subseq = Vec::with_capacity(20);
     for len in 1..seq.len() {
