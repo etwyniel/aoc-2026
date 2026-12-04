@@ -96,25 +96,33 @@ fn part1(input: impl Iterator<Item = String>) -> u64 {
 
 #[aoc(part = 2, example = 16)]
 fn part2(input: impl Iterator<Item = String>) -> u64 {
+    // build whole sequence
     let seq = input.fold(Vec::new(), |mut acc, line| {
         line.as_bytes()
             .iter()
             .for_each(|&b| acc.push(letter_to_mask(b) as u8));
         acc
     });
-    'outer: for len in 1..seq.len() {
-        let mut subseq = seq[..len].to_owned();
-        for n in 1..seq.len().div_ceil(len) {
-            let chunk = &seq[(len * n)..];
-            let fits = subseq.iter_mut().zip(chunk.iter()).all(|(sub, cmp)| {
+    // re-usable buffer to store the subsequence being tested
+    let mut subseq = Vec::with_capacity(20);
+    for len in 1..seq.len() {
+        subseq.clear();
+        subseq.extend_from_slice(&seq[..len]);
+        let fits = seq.chunks(len).skip(1).all(|chunk| {
+            // compare subsequence with current chunk
+            // use zip to crop subseq to the length of the chunk
+            subseq.iter_mut().zip(chunk.iter()).all(|(sub, cmp)| {
+                // store comparison result in subsequence element
+                // in order to convert '?'s to a specific letter
+                // which must match in the rest of the sequence
                 *sub &= cmp;
+                // if comparison results in 0, the subsequence does not match
                 *sub != 0
-            });
-            if !fits {
-                continue 'outer;
-            }
+            })
+        });
+        if fits {
+            return len as u64;
         }
-        return len as u64;
     }
-    0
+    seq.len() as u64
 }
