@@ -5,16 +5,7 @@ pub struct Day05;
 
 impl_day!(Day05::{part1, part2}: 2026[5], r"[9] [*9] [/2] [1->9] [oct] [bksp]");
 
-#[derive(Debug, Copy, Clone, Eq, PartialEq)]
-enum Op {
-    Num(u64),
-    Mul(u64),
-    Div(u64),
-    Swap(u64, u64),
-    Oct,
-    Bksp,
-}
-
+/// Converts n into a decimal interpretation of its octal digits.
 fn to_octal(n: u64) -> u64 {
     if n == 0 {
         return 0;
@@ -23,6 +14,7 @@ fn to_octal(n: u64) -> u64 {
     to_octal(n / 8) * 10 + rem
 }
 
+/// Replace all instances of the digit n in current with the digit m.
 fn swap(current: u64, n: u64, m: u64, depth: usize) -> u64 {
     if current == 0 {
         if depth == 0 && n == 0 {
@@ -34,7 +26,18 @@ fn swap(current: u64, n: u64, m: u64, depth: usize) -> u64 {
     swap(current / 10, n, m, depth + 1) * 10 + if rem == n { m } else { rem }
 }
 
+#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+enum Op {
+    Num(u64),
+    Mul(u64),
+    Div(u64),
+    Swap(u64, u64),
+    Oct,
+    Bksp,
+}
+
 impl Op {
+    /// Apply operation to the current value.
     fn apply(self, current: u64) -> u64 {
         let next = match self {
             Op::Num(n) => current * 10 + n,
@@ -51,22 +54,18 @@ impl Op {
     }
 }
 
+const fn digit(b: &u8) -> u64 {
+    (*b - b'0') as u64
+}
+
 fn parse_op(s: &str) -> Op {
-    let mut chars = s.trim_start_matches('[').trim_end_matches(']').bytes();
-    match chars.next().unwrap() {
-        n @ b'0'..=b'9' => {
-            let n = (n - b'0') as u64;
-            if let Some(b'-') = chars.next() {
-                chars.next();
-                Op::Swap(n, (chars.next().unwrap() - b'0') as u64)
-            } else {
-                Op::Num(n)
-            }
-        }
-        b'*' => Op::Mul((chars.next().unwrap() - b'0') as u64),
-        b'/' => Op::Div((chars.next().unwrap() - b'0') as u64),
-        b'o' => Op::Oct,
-        b'b' => Op::Bksp,
+    match s.trim_start_matches('[').trim_end_matches(']').as_bytes() {
+        [n] => Op::Num(digit(n)),
+        [b'*', n] => Op::Mul(digit(n)),
+        [b'/', n] => Op::Div(digit(n)),
+        [n, b'-', b'>', m] => Op::Swap(digit(n), digit(m)),
+        b"bksp" => Op::Bksp,
+        b"oct" => Op::Oct,
         _ => unreachable!(),
     }
 }
@@ -84,7 +83,7 @@ fn search(ops: &[Op], current: u64, depth: usize, found: &mut HashSet<u64>) {
 
 #[aoc(part = 1, example = 4268)]
 fn part1(input: &str) -> u64 {
-    let ops = input.split(' ').map(parse_op).collect_vec();
+    let ops = input.trim().split(' ').map(parse_op).collect_vec();
     let mut found = HashSet::new();
     search(&ops, 0, 0, &mut found);
     found.into_iter().sum()
@@ -92,24 +91,27 @@ fn part1(input: &str) -> u64 {
 
 #[aoc(part = 2, example = 35332647)]
 fn part2(input: &str) -> u64 {
-    let ops = input.split(' ').map(parse_op).collect_vec();
+    let ops = input.trim().split(' ').map(parse_op).collect_vec();
     let mut found = [false; 10_000];
+    found[0] = true;
     let mut stack = VecDeque::new();
     stack.push_back(0);
-    found[0] = true;
     while let Some(current) = stack.pop_back() {
+        // compute all values reachable with 1 operation from current
         for op in &ops {
             let next = op.apply(current);
             if found[next as usize] {
+                // value has already been found, ignore it
                 continue;
             }
+            // set as found, push to stack to continue search
             found[next as usize] = true;
             stack.push_back(next);
         }
     }
     found
-        .into_iter()
+        .iter()
         .enumerate()
-        .filter_map(|(i, f)| f.then_some(i))
-        .sum::<usize>() as u64
+        .filter_map(|(i, f)| f.then_some(i as u64))
+        .sum()
 }
